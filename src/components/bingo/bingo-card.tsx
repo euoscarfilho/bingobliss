@@ -52,8 +52,7 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
             style={{ 
               borderRadius: `${cellBorderRadius}rem`,
               backgroundColor: cellBackgroundColor,
-              border: `${cellBorderWidth}px solid ${cellBorderColor}`,
-              aspectRatio: '1 / 1'
+              border: `${cellBorderWidth}px solid ${cellBorderColor}`
             }}
           >
             {showFreeSpaceText && <span className="text-xs font-bold uppercase text-accent-foreground">FREE</span>}
@@ -74,8 +73,7 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
             style={{ 
               borderRadius: `${cellBorderRadius}rem`,
               backgroundColor: cellBackgroundColor,
-              border: `${cellBorderWidth}px solid ${cellBorderColor}`,
-              aspectRatio: '1 / 1'
+              border: `${cellBorderWidth}px solid ${cellBorderColor}`
             }}
           >
             {data[dataIndex++]}
