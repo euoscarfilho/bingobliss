@@ -25,12 +25,15 @@ export default function Home() {
     gridSize: 5,
     includeFreeSpace: true,
     freeSpaceText: "🍼",
+    freeSpaceImageUrl: "",
     backgroundColor: "#F5F5FF",
     backgroundImage: "",
     textColor: "#1a1a2e",
+    numberOfCards: 1,
+    cardsPerPage: "1",
   });
   
-  const [cardData, setCardData] = useState<(string | number)[]>([]);
+  const [generatedCards, setGeneratedCards] = useState<(string | number)[][]>([]);
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -42,38 +45,120 @@ export default function Home() {
     if (isMounted) {
       handleGenerateCard();
     }
-  }, [cardOptions.type, cardOptions.gridSize, cardOptions.includeFreeSpace]);
+  }, [cardOptions.type, cardOptions.gridSize, cardOptions.includeFreeSpace, cardOptions.numberOfCards]);
 
   const handleGenerateCard = () => {
-    const { type, words, gridSize, includeFreeSpace } = cardOptions;
+    const { type, words, gridSize, includeFreeSpace, numberOfCards } = cardOptions;
 
-    if (type === "word") {
-      const wordList = words.split("\n").filter((w) => w.trim() !== "");
-      const requiredWords = gridSize * gridSize - (includeFreeSpace ? 1 : 0);
-      if (wordList.length < requiredWords) {
-        toast({
-          title: "Atenção",
-          description: `São necessárias pelo menos ${requiredWords} palavras. Você forneceu ${wordList.length}.`,
-          variant: "destructive",
-        });
-        return;
+    const cards = [];
+    for (let i = 0; i < numberOfCards; i++) {
+      if (type === "word") {
+        const wordList = words.split("\n").filter((w) => w.trim() !== "");
+        const requiredWords = gridSize * gridSize - (includeFreeSpace ? 1 : 0);
+        if (wordList.length < requiredWords) {
+          toast({
+            title: "Atenção",
+            description: `São necessárias pelo menos ${requiredWords} palavras. Você forneceu ${wordList.length}.`,
+            variant: "destructive",
+          });
+          return;
+        }
+        const data = generateWordData(wordList, requiredWords);
+        cards.push(data);
+      } else {
+        if (gridSize !== 5) {
+          toast({
+            title: "Atenção",
+            description: "O bingo clássico está disponível apenas no formato 5x5.",
+            variant: "destructive",
+          });
+          setCardOptions(prev => ({...prev, gridSize: 5}));
+          return;
+        }
+        const data = generateClassicData();
+        cards.push(data);
       }
-      const data = generateWordData(wordList, requiredWords);
-      setCardData(data);
-    } else {
-      if (gridSize !== 5) {
-        toast({
-          title: "Atenção",
-          description: "O bingo clássico está disponível apenas no formato 5x5.",
-          variant: "destructive",
-        });
-        setCardOptions(prev => ({...prev, gridSize: 5}));
-        return;
-      }
-      const data = generateClassicData();
-      setCardData(data);
     }
+    setGeneratedCards(cards);
   };
+
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.innerHTML = `
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #controls-panel, #app-header {
+          display: none !important;
+        }
+        main {
+          padding: 0 !important;
+          margin: 0 !important;
+          display: block !important;
+        }
+        #bingo-card-print-area {
+          display: grid !important;
+          gap: 1rem;
+          width: 100% !important;
+          max-width: 100% !important;
+          height: 100% !important;
+          padding: 1rem;
+          box-sizing: border-box;
+          background-color: white;
+        }
+        .bingo-card-container {
+          page-break-inside: avoid;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
+  
+  useEffect(() => {
+    const styleId = 'print-grid-style';
+    let style = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!style) {
+      style = document.createElement('style');
+      style.id = styleId;
+      document.head.appendChild(style);
+    }
+    
+    let gridTemplateColumns, gridTemplateRows;
+    switch (cardOptions.cardsPerPage) {
+      case '2':
+        gridTemplateColumns = '1fr';
+        gridTemplateRows = '1fr 1fr';
+        break;
+      case '4':
+        gridTemplateColumns = '1fr 1fr';
+        gridTemplateRows = '1fr 1fr';
+        break;
+      case '1':
+      default:
+        gridTemplateColumns = '1fr';
+        gridTemplateRows = '1fr';
+        break;
+    }
+    
+    style.innerHTML = `
+      @media print {
+        #bingo-card-print-area {
+          grid-template-columns: ${gridTemplateColumns};
+          grid-template-rows: ${gridTemplateRows};
+        }
+      }
+    `;
+  }, [cardOptions.cardsPerPage]);
 
   if (!isMounted) {
     return null; // Or a loading spinner
@@ -91,7 +176,19 @@ export default function Home() {
           />
         </div>
         <div id="bingo-card-print-area" className="lg:col-span-2 flex items-center justify-center">
-          <BingoCard data={cardData} options={cardOptions} />
+          {generatedCards.slice(0, 1).map((cardData, index) => (
+             <div key={index} className="bingo-card-container">
+              <BingoCard data={cardData} options={cardOptions} />
+            </div>
+          ))}
+          {/* For printing we render all cards, but hide them from view */}
+          <div className="hidden print:block">
+            {generatedCards.map((cardData, index) => (
+              <div key={index} className="bingo-card-container">
+                <BingoCard data={cardData} options={cardOptions} />
+              </div>
+            ))}
+          </div>
         </div>
       </main>
     </div>

@@ -2,7 +2,7 @@
 
 import type { CardOptions } from "@/types";
 import { cn } from "@/lib/utils";
-import { Baby, Star } from "lucide-react";
+import Image from 'next/image';
 
 interface BingoCardProps {
   data: (string | number)[];
@@ -16,6 +16,7 @@ const BingoCard = ({ data, options }: BingoCardProps) => {
     gridSize,
     includeFreeSpace,
     freeSpaceText,
+    freeSpaceImageUrl,
     backgroundColor,
     backgroundImage,
     textColor,
@@ -36,15 +37,21 @@ const BingoCard = ({ data, options }: BingoCardProps) => {
             key="free-space"
             className="flex flex-col items-center justify-center bg-accent/30 rounded-md p-1 aspect-square"
           >
-            <span className="text-sm font-bold uppercase text-accent-foreground">GRÁTIS</span>
-            <span className="text-3xl md:text-4xl">{freeSpaceText}</span>
+            <span className="text-sm font-bold uppercase text-accent-foreground">FREE</span>
+             {freeSpaceImageUrl ? (
+                <div className="relative w-full h-full">
+                    <Image src={freeSpaceImageUrl} alt="Free space icon" fill className="object-contain" />
+                </div>
+            ) : (
+                <span className="text-3xl md:text-4xl">{freeSpaceText}</span>
+            )}
           </div>
         );
       } else {
         content.push(
           <div
             key={`cell-${i}`}
-            className="flex items-center justify-center text-center font-bold text-sm md:text-xl break-words p-1 aspect-square"
+            className="flex items-center justify-center text-center font-bold text-sm md:text-xl break-words p-1 aspect-square border border-foreground/20 rounded-md"
           >
             {data[dataIndex++]}
           </div>

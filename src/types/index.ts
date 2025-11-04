@@ -7,7 +7,10 @@ export interface CardOptions {
   gridSize: number;
   includeFreeSpace: boolean;
   freeSpaceText: string;
+  freeSpaceImageUrl: string;
   backgroundColor: string;
   backgroundImage: string;
   textColor: string;
+  numberOfCards: number;
+  cardsPerPage: "1" | "2" | "4";
 }
