@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { CardOptions } from "@/types";
 import { generateClassicData, generateWordData } from "@/lib/bingo";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/header";
 import BingoCard from "@/components/bingo/bingo-card";
 import BingoControls from "@/components/bingo/bingo-controls";
+import html2canvas from "html2canvas";
 
 const defaultWords = [
   "Mamadeira", "Fralda", "Chupeta", "Body", "Macacão", "Meias", "Sapatinho", "Babador",
@@ -47,6 +48,8 @@ export default function Home() {
   
   const [generatedCards, setGeneratedCards] = useState<(string | number)[][]>([]);
   const [isMounted, setIsMounted] = useState(false);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
 
   useEffect(() => {
     setIsMounted(true);
@@ -177,6 +180,20 @@ export default function Home() {
       }
     `;
   }, [cardOptions.cardsPerPage]);
+  
+  const getCardImage = async (index: number): Promise<string | null> => {
+    const cardElement = cardRefs.current[index];
+    if (!cardElement) return null;
+    
+    const canvas = await html2canvas(cardElement, {
+        useCORS: true,
+        allowTaint: true,
+        scale: 2,
+        backgroundColor: null,
+    });
+    return canvas.toDataURL(`image/png`, 1.0);
+  };
+
 
   if (!isMounted) {
     return null; // Or a loading spinner
@@ -191,14 +208,31 @@ export default function Home() {
             options={cardOptions}
             setOptions={setCardOptions}
             onGenerate={handleGenerateCard}
+            getCardImage={getCardImage}
           />
         </div>
         <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8 bg-gray-100/50">
            <div className="w-full h-full flex items-center justify-center">
             <div className="w-full max-w-xl">
               {generatedCards.length > 0 && (
-                <BingoCard data={generatedCards[0]} options={cardOptions} />
+                <BingoCard 
+                    ref={el => (cardRefs.current[0] = el)}
+                    data={generatedCards[0]} 
+                    options={cardOptions} />
               )}
+            </div>
+          </div>
+          {/* This area is for rendering cards for export, it will be hidden */}
+          <div className="absolute top-0 left-0" style={{ zIndex: -1, opacity: 0, pointerEvents: 'none' }}>
+            <div className="bg-white">
+                {generatedCards.slice(1).map((cardData, index) => (
+                  <div key={index+1} style={{width: '600px', padding: '20px'}}>
+                     <BingoCard 
+                        ref={el => (cardRefs.current[index+1] = el)}
+                        data={cardData} 
+                        options={cardOptions} />
+                  </div>
+                ))}
             </div>
           </div>
           {/* For printing we render all cards, but hide them from view */}

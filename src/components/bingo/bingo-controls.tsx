@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -27,7 +26,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Download, Ratio, Rows2, SquareChevronsContract, Grip, DraftingCompass, Square as SquareIcon, Pilcrow } from "lucide-react";
+import { Printer, RefreshCw, Palette, Image as ImageIcon, FileUp, Download, Ratio, Square as SquareIcon } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
@@ -38,38 +37,26 @@ interface BingoControlsProps {
   options: CardOptions;
   setOptions: React.Dispatch<React.SetStateAction<CardOptions>>;
   onGenerate: () => void;
+  getCardImage: (index: number) => Promise<string | null>;
 }
 
 const BingoControls = ({
   options,
   setOptions,
   onGenerate,
+  getCardImage
 }: BingoControlsProps) => {
   const handleSaveAsPdf = () => {
     window.print();
   };
 
   const handleDownloadImages = async (format: 'png' | 'jpeg') => {
-    const html2canvas = (await import('html2canvas')).default;
     const JSZip = (await import('jszip')).default;
-
-    const printableArea = document.querySelector('.print-area') as HTMLElement;
-    if (!printableArea) return;
-    
-    const cards = printableArea.querySelectorAll('.bingo-card-container');
-    
     const zip = new JSZip();
-    
-    for (let i = 0; i < cards.length; i++) {
-        const cardElement = cards[i].querySelector('#bingo-card') as HTMLElement;
-        if(cardElement) {
-            const canvas = await html2canvas(cardElement, {
-                useCORS: true,
-                allowTaint: true,
-                scale: 2,
-                backgroundColor: null,
-            });
-            const imgData = canvas.toDataURL(`image/${format}`, 1.0);
+
+    for (let i = 0; i < options.numberOfCards; i++) {
+        const imgData = await getCardImage(i);
+        if (imgData) {
             const fileName = `bingo_card_${i + 1}.${format}`;
             zip.file(fileName, imgData.split(',')[1], {base64: true});
         }
@@ -78,7 +65,7 @@ const BingoControls = ({
     zip.generateAsync({type: 'blob'}).then(function(content) {
         const link = document.createElement('a');
         link.href = URL.createObjectURL(content);
-        link.download = 'bingo_cards.zip';
+        link.download = `bingo_cards_${format}.zip`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -174,7 +161,7 @@ const BingoControls = ({
         <Accordion type="multiple" className="w-full space-y-2" defaultValue={["item-1", "item-2"]}>
           <AccordionItem value="item-1" className="border rounded-lg">
             <AccordionTrigger className="font-headline text-base px-4">
-              <DraftingCompass className="mr-2 h-5 w-5"/> Opções da Cartela
+              Opções da Cartela
             </AccordionTrigger>
             <AccordionContent className="space-y-4 pt-2 px-4">
                <div className="space-y-2">
@@ -325,7 +312,6 @@ const BingoControls = ({
                     step={1}
                     value={[options.headerHeight]}
                     onValueChange={(value) => setOptions(prev => ({...prev, headerHeight: value[0]}))}
-                    disabled={!options.showTitle}
                   />
                 </div>
                  <div className="space-y-3">
@@ -390,7 +376,7 @@ const BingoControls = ({
           </AccordionItem>
            <AccordionItem value="item-3" className="border rounded-lg">
             <AccordionTrigger className="font-headline text-base px-4">
-                <Copy className="mr-2 h-5 w-5" /> Geração e Exportação
+                Geração e Exportação
             </AccordionTrigger>
             <AccordionContent className="space-y-4 pt-2 px-4">
                 <div className="space-y-2">
@@ -403,23 +389,6 @@ const BingoControls = ({
                     onChange={(e) => setOptions(prev => ({...prev, numberOfCards: Math.max(1, parseInt(e.target.value) || 1)}))}
                   />
                   <p className="text-xs text-muted-foreground">Gere múltiplas cartelas únicas de uma só vez.</p>
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="cards-per-page">Cartelas por Página (PDF)</Label>
-                  <Select
-                    value={options.cardsPerPage}
-                    onValueChange={(value) => setOptions(prev => ({...prev, cardsPerPage: value as "1" | "2" | "4"}))}
-                  >
-                    <SelectTrigger id="cards-per-page">
-                      <SelectValue placeholder="Selecione o layout" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1 cartela por folha</SelectItem>
-                      <SelectItem value="2">2 cartelas por folha</SelectItem>
-                      <SelectItem value="4">4 cartelas por folha</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">Ajuste o layout para impressão.</p>
                 </div>
                  <div className="flex flex-col sm:flex-row gap-2 pt-4">
                   <Button onClick={handleSaveAsPdf} className="w-full bg-blue-600 hover:bg-blue-700 text-white">

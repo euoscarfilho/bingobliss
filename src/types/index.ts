@@ -15,7 +15,7 @@ export interface CardOptions {
   backgroundPosition: string;
   textColor: string;
   numberOfCards: number;
-  cardsPerPage: "1" | "2" | "4";
+  cardsPerPage: "1";
   headerHeight: number;
   cardAspectRatio: number;
   backgroundFit: "cover" | "contain" | "fill";
