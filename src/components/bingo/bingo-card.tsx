@@ -14,6 +14,7 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
   const {
     type,
     title,
+    showTitle,
     gridSize,
     includeFreeSpace,
     freeSpaceText,
@@ -21,14 +22,17 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
     showFreeSpaceText,
     backgroundColor,
     backgroundImage,
+    backgroundPosition,
     textColor,
     headerHeight,
     cardAspectRatio,
     backgroundFit,
-    cellPadding,
     cellBorderRadius,
     cellGap,
     showCardBorder,
+    cellBackgroundColor,
+    cellBorderColor,
+    cellBorderWidth
   } = options;
 
   const classicHeader = ["B", "I", "N", "G", "O"];
@@ -44,10 +48,14 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
         content.push(
           <div
             key="free-space"
-            className="flex flex-col items-center justify-center bg-accent/30 p-1 aspect-square"
-            style={{ borderRadius: `${cellBorderRadius}rem` }}
+            className="flex flex-col items-center justify-center p-1 aspect-square"
+            style={{ 
+              borderRadius: `${cellBorderRadius}rem`,
+              backgroundColor: cellBackgroundColor,
+              border: `${cellBorderWidth}px solid ${cellBorderColor}`,
+            }}
           >
-            {showFreeSpaceText && <span className="text-sm font-bold uppercase text-accent-foreground">FREE</span>}
+            {showFreeSpaceText && <span className="text-xs font-bold uppercase text-accent-foreground">FREE</span>}
              {freeSpaceImageUrl ? (
                 <div className="relative w-full h-full flex-1">
                     <Image src={freeSpaceImageUrl} alt="Free space icon" fill className="object-contain" />
@@ -63,9 +71,9 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
             key={`cell-${i}`}
             className="flex items-center justify-center text-center font-bold text-sm md:text-base break-words p-1"
             style={{ 
-              padding: `${cellPadding}rem`, 
               borderRadius: `${cellBorderRadius}rem`,
-              border: '1px solid hsla(var(--foreground), 0.2)'
+              backgroundColor: cellBackgroundColor,
+              border: `${cellBorderWidth}px solid ${cellBorderColor}`,
             }}
           >
             {data[dataIndex++]}
@@ -89,18 +97,18 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
         backgroundColor: backgroundImage ? "transparent" : backgroundColor,
         backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
         backgroundSize: backgroundFit,
-        backgroundPosition: "center",
+        backgroundPosition: backgroundPosition,
         backgroundRepeat: 'no-repeat',
         color: textColor,
         aspectRatio: `${cardAspectRatio}`,
       }}
     >
-      <div style={{ height: `${headerHeight}%` }} className="flex items-center justify-center px-4">
+      {showTitle && <div style={{ height: `${headerHeight}%` }} className="flex items-center justify-center px-4">
         <h2 className="font-headline text-3xl md:text-4xl text-center font-bold leading-tight">
           {title}
         </h2>
-      </div>
-      <div className="flex-1 grid" style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)`, gap: `${cellGap}rem`, height: `${100-headerHeight}%` }}>
+      </div>}
+      <div className="flex-1 grid" style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)`, gap: `${cellGap}rem`, height: showTitle ? `${100-headerHeight}%` : '100%' }}>
         {type === "classic" && gridSize === 5 &&
           classicHeader.map((letter) => (
             <div

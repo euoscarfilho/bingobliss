@@ -27,7 +27,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Download, Ratio, Rows2, SquareChevronsContract, Grip, DraftingCompass, Square as SquareIcon } from "lucide-react";
+import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Download, Ratio, Rows2, SquareChevronsContract, Grip, DraftingCompass, Square as SquareIcon, Pilcrow } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
@@ -122,8 +122,19 @@ const BingoControls = ({
                 placeholder="Ex: Chá de Bebê da Maria"
                 value={options.title}
                 onChange={(e) => setOptions((prev) => ({ ...prev, title: e.target.value }))}
+                disabled={!options.showTitle}
               />
             </div>
+             <div className="flex items-center justify-between rounded-lg border p-3">
+                <div className="space-y-0.5">
+                  <Label>Mostrar Título</Label>
+                  <p className="text-xs text-muted-foreground">Exibir o título na cartela.</p>
+                </div>
+                <Switch
+                  checked={options.showTitle}
+                  onCheckedChange={(checked) => setOptions((prev) => ({ ...prev, showTitle: checked }))}
+                />
+              </div>
             <div className="space-y-2">
               <Label htmlFor="words">Lista de Palavras (uma por linha)</Label>
               <Textarea
@@ -143,7 +154,18 @@ const BingoControls = ({
                     placeholder="Ex: Bingo de Sábado"
                     value={options.title}
                     onChange={(e) => setOptions((prev) => ({...prev, title: e.target.value}))}
+                    disabled={!options.showTitle}
                 />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border p-3">
+              <div className="space-y-0.5">
+                <Label>Mostrar Título</Label>
+                <p className="text-xs text-muted-foreground">Exibir o título na cartela.</p>
+              </div>
+              <Switch
+                checked={options.showTitle}
+                onCheckedChange={(checked) => setOptions((prev) => ({ ...prev, showTitle: checked }))}
+              />
             </div>
             <p className="text-sm text-muted-foreground">O bingo clássico é gerado automaticamente com números de 1 a 75 no formato B-I-N-G-O 5x5.</p>
           </TabsContent>
@@ -244,8 +266,8 @@ const BingoControls = ({
                   </Button>
                   <Input type="file" accept="image/*" className="hidden" ref={bgImageInputRef} onChange={(e) => handleFileUpload(e, 'backgroundImage')} />
                 </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="background-fit">Ajuste da Imagem de Fundo</Label>
+                <div className="space-y-2">
+                    <Label htmlFor="background-fit">Ajuste da Imagem</Label>
                     <Select
                         value={options.backgroundFit}
                         onValueChange={(value) => setOptions(prev => ({...prev, backgroundFit: value as "cover" | "contain" | "fill"}))}
@@ -260,9 +282,27 @@ const BingoControls = ({
                         </SelectContent>
                     </Select>
                 </div>
+                <div className="space-y-2">
+                    <Label htmlFor="background-position">Posição da Imagem</Label>
+                    <Select
+                        value={options.backgroundPosition}
+                        onValueChange={(value) => setOptions(prev => ({...prev, backgroundPosition: value as string}))}
+                    >
+                        <SelectTrigger id="background-position">
+                          <SelectValue placeholder="Selecione a posição" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="center">Centro</SelectItem>
+                          <SelectItem value="top">Topo</SelectItem>
+                          <SelectItem value="bottom">Fundo</SelectItem>
+                          <SelectItem value="left">Esquerda</SelectItem>
+                          <SelectItem value="right">Direita</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
                  <div className="flex items-center justify-between rounded-lg border p-3">
                   <div className="space-y-0.5">
-                    <Label>Mostrar Borda da Cartela</Label>
+                    <Label>Borda da Cartela</Label>
                   </div>
                   <Switch
                     checked={options.showCardBorder}
@@ -285,10 +325,11 @@ const BingoControls = ({
                     step={1}
                     value={[options.headerHeight]}
                     onValueChange={(value) => setOptions(prev => ({...prev, headerHeight: value[0]}))}
+                    disabled={!options.showTitle}
                   />
                 </div>
                  <div className="space-y-3">
-                  <Label htmlFor="card-aspect-ratio">Proporção (Altura)</Label>
+                  <Label htmlFor="card-aspect-ratio">Proporção da Cartela (Altura)</Label>
                   <Slider
                     id="card-aspect-ratio"
                     min={0.7}
@@ -298,18 +339,35 @@ const BingoControls = ({
                     onValueChange={(value) => setOptions(prev => ({...prev, cardAspectRatio: value[0]}))}
                   />
                 </div>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-5" className="border rounded-lg">
+             <AccordionTrigger className="font-headline text-base px-4">
+                <SquareIcon className="mr-2 h-5 w-5" /> Ajustes das Células
+            </AccordionTrigger>
+            <AccordionContent className="space-y-6 pt-2 px-4">
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="cell-bg-color">Cor de Fundo</Label>
+                        <Input id="cell-bg-color" type="color" value={options.cellBackgroundColor} onChange={(e) => setOptions(prev => ({...prev, cellBackgroundColor: e.target.value}))} className="p-1 h-10"/>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="cell-border-color">Cor da Borda</Label>
+                        <Input id="cell-border-color" type="color" value={options.cellBorderColor} onChange={(e) => setOptions(prev => ({...prev, cellBorderColor: e.target.value}))} className="p-1 h-10"/>
+                    </div>
+                </div>
                  <div className="space-y-3">
-                  <Label>Preenchimento da Célula ({options.cellPadding.toFixed(2)}rem)</Label>
+                  <Label>Largura da Borda ({options.cellBorderWidth}px)</Label>
                   <Slider
                     min={0}
-                    max={1.5}
-                    step={0.05}
-                    value={[options.cellPadding]}
-                    onValueChange={(value) => setOptions(prev => ({...prev, cellPadding: value[0]}))}
+                    max={10}
+                    step={1}
+                    value={[options.cellBorderWidth]}
+                    onValueChange={(value) => setOptions(prev => ({...prev, cellBorderWidth: value[0]}))}
                   />
                 </div>
                  <div className="space-y-3">
-                  <Label>Raio da Borda da Célula ({options.cellBorderRadius.toFixed(3)}rem)</Label>
+                  <Label>Raio da Borda ({options.cellBorderRadius.toFixed(3)}rem)</Label>
                   <Slider
                     min={0}
                     max={2}
@@ -319,7 +377,7 @@ const BingoControls = ({
                   />
                 </div>
                  <div className="space-y-3">
-                  <Label>Espaçamento entre Células ({options.cellGap.toFixed(3)}rem)</Label>
+                  <Label>Espaçamento ({options.cellGap.toFixed(3)}rem)</Label>
                   <Slider
                     min={0}
                     max={1}

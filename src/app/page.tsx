@@ -21,6 +21,7 @@ export default function Home() {
   const [cardOptions, setCardOptions] = useState<CardOptions>({
     type: "word",
     title: "Chá de Bebê",
+    showTitle: true,
     words: defaultWords,
     gridSize: 5,
     includeFreeSpace: true,
@@ -29,16 +30,19 @@ export default function Home() {
     freeSpaceImageUrl: "",
     backgroundColor: "#FFFFFF",
     backgroundImage: "",
+    backgroundPosition: "center",
     textColor: "#1a1a2e",
     numberOfCards: 1,
     cardsPerPage: "1",
     headerHeight: 20,
     cardAspectRatio: 1,
     backgroundFit: "cover",
-    cellPadding: 0.5,
     cellBorderRadius: 0.375,
     cellGap: 0.375,
     showCardBorder: true,
+    cellBackgroundColor: '#FFFFFF',
+    cellBorderColor: '#cccccc',
+    cellBorderWidth: 1,
   });
   
   const [generatedCards, setGeneratedCards] = useState<(string | number)[][]>([]);
@@ -181,7 +185,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen bg-secondary/30">
       <Header />
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-0 overflow-hidden">
+      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[450px_1fr] gap-0 overflow-hidden">
         <div id="controls-panel" className="lg:col-span-1 overflow-y-auto bg-card border-r">
           <BingoControls
             options={cardOptions}
@@ -189,7 +193,7 @@ export default function Home() {
             onGenerate={handleGenerateCard}
           />
         </div>
-        <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8">
+        <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8 bg-gray-100/50">
            <div className="w-full h-full flex items-center justify-center">
             <div className="w-full max-w-xl">
               {generatedCards.length > 0 && (
