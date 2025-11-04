@@ -23,6 +23,7 @@ import {
 import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { cn } from "@/lib/utils";
 
 interface BingoControlsProps {
   options: CardOptions;
