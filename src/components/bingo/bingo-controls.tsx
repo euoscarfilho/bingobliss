@@ -205,7 +205,7 @@ const BingoControls = ({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="free-space-text">Ícone / Texto do Espaço</Label>
+                    <Label htmlFor="free-space-text">Texto do Espaço</Label>
                     <Input
                       id="free-space-text"
                       value={options.freeSpaceText}

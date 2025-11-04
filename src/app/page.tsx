@@ -26,7 +26,7 @@ export default function Home() {
     words: defaultWords,
     gridSize: 5,
     includeFreeSpace: true,
-    freeSpaceText: "🍼",
+    freeSpaceText: "FREE",
     showFreeSpaceText: true,
     freeSpaceImageUrl: "",
     backgroundColor: "#FFFFFF",

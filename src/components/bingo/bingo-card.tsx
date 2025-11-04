@@ -55,13 +55,16 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
               border: `${cellBorderWidth}px solid ${cellBorderColor}`
             }}
           >
-            {showFreeSpaceText && <span className="text-xs font-bold uppercase text-accent-foreground">FREE</span>}
-             {freeSpaceImageUrl ? (
+            {freeSpaceImageUrl ? (
                 <div className="relative w-full h-full flex-1">
                     <Image src={freeSpaceImageUrl} alt="Free space icon" fill className="object-contain" />
                 </div>
             ) : (
-                <span className="text-3xl md:text-4xl flex-1 flex items-center justify-center">{freeSpaceText}</span>
+                <div className="flex-1 flex items-center justify-center">
+                    {showFreeSpaceText && (
+                        <span className="text-lg md:text-xl font-bold uppercase">{freeSpaceText}</span>
+                    )}
+                </div>
             )}
           </div>
         );
