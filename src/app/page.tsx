@@ -12,7 +12,7 @@ const defaultWords = [
   "Mamadeira", "Fralda", "Chupeta", "Body", "Macacão", "Meias", "Sapatinho", "Babador",
   "Manta", "Carrinho", "Bebê Conforto", "Berço", "Banheira", "Trocador", "Almofada",
   "Naninha", "Brinquedo", "Mordedor", "Livrinho", "Canguru", "Sling", "Amor", "Família",
-  "Alegria", "Abraço", "Beijo", "Carinho", "Nenem"
+  "Alegria", "Abraço", "Beijo", "Carinho", "Neném"
 ].join("\n");
 
 
@@ -27,7 +27,7 @@ export default function Home() {
     freeSpaceText: "🍼",
     showFreeSpaceText: true,
     freeSpaceImageUrl: "",
-    backgroundColor: "#F5F5FF",
+    backgroundColor: "#FFFFFF",
     backgroundImage: "",
     textColor: "#1a1a2e",
     numberOfCards: 1,
@@ -38,6 +38,7 @@ export default function Home() {
     cellPadding: 0.5,
     cellBorderRadius: 0.375,
     cellGap: 0.375,
+    showCardBorder: true,
   });
   
   const [generatedCards, setGeneratedCards] = useState<(string | number)[][]>([]);
@@ -104,6 +105,8 @@ export default function Home() {
           padding: 0 !important;
           margin: 0 !important;
           display: block !important;
+          height: 100vh;
+          width: 100vw;
         }
         .print-area {
           display: grid !important;
@@ -113,7 +116,7 @@ export default function Home() {
           height: 100% !important;
           padding: 1rem;
           box-sizing: border-box;
-          background-color: white;
+          background-color: white !important;
         }
         .bingo-card-container {
           page-break-inside: avoid;
@@ -122,6 +125,10 @@ export default function Home() {
           display: flex;
           align-items: center;
           justify-content: center;
+        }
+        @page {
+          size: A4;
+          margin: 1cm;
         }
       }
     `;
@@ -172,19 +179,19 @@ export default function Home() {
   }
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen bg-secondary/30">
       <Header />
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-8 p-4 md:p-8 overflow-hidden">
-        <div id="controls-panel" className="lg:col-span-1 overflow-y-auto pr-4">
+      <main className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-0 overflow-hidden">
+        <div id="controls-panel" className="lg:col-span-1 overflow-y-auto bg-card border-r">
           <BingoControls
             options={cardOptions}
             setOptions={setCardOptions}
             onGenerate={handleGenerateCard}
           />
         </div>
-        <div className="lg:col-span-2 flex items-center justify-center h-full relative">
-           <div className="w-full h-full flex items-center justify-center p-4">
-            <div className="w-full max-w-2xl">
+        <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8">
+           <div className="w-full h-full flex items-center justify-center">
+            <div className="w-full max-w-xl">
               {generatedCards.length > 0 && (
                 <BingoCard data={generatedCards[0]} options={cardOptions} />
               )}

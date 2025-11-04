@@ -28,6 +28,7 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
     cellPadding,
     cellBorderRadius,
     cellGap,
+    showCardBorder,
   } = options;
 
   const classicHeader = ["B", "I", "N", "G", "O"];
@@ -60,10 +61,11 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
         content.push(
           <div
             key={`cell-${i}`}
-            className="flex items-center justify-center text-center font-bold text-sm md:text-xl break-words border border-foreground/20"
+            className="flex items-center justify-center text-center font-bold text-sm md:text-base break-words p-1"
             style={{ 
               padding: `${cellPadding}rem`, 
-              borderRadius: `${cellBorderRadius}rem`
+              borderRadius: `${cellBorderRadius}rem`,
+              border: '1px solid hsla(var(--foreground), 0.2)'
             }}
           >
             {data[dataIndex++]}
@@ -78,7 +80,10 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
     <div
       ref={ref}
       id="bingo-card"
-      className="bg-card shadow-lg rounded-xl flex flex-col transition-all duration-300"
+      className={cn(
+        "bg-card rounded-xl flex flex-col transition-all duration-300 overflow-hidden",
+        showCardBorder && "shadow-lg border"
+      )}
       style={{
         padding: `${cellGap}rem`,
         backgroundColor: backgroundImage ? "transparent" : backgroundColor,
@@ -90,8 +95,8 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
         aspectRatio: `${cardAspectRatio}`,
       }}
     >
-      <div style={{ height: `${headerHeight}%` }} className="flex items-center justify-center">
-        <h2 className="font-headline text-3xl md:text-4xl text-center font-bold">
+      <div style={{ height: `${headerHeight}%` }} className="flex items-center justify-center px-4">
+        <h2 className="font-headline text-3xl md:text-4xl text-center font-bold leading-tight">
           {title}
         </h2>
       </div>

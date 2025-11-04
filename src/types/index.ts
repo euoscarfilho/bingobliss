@@ -20,4 +20,5 @@ export interface CardOptions {
   cellPadding: number;
   cellBorderRadius: number;
   cellGap: number;
+  showCardBorder: boolean;
 }

@@ -27,7 +27,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Download, Ratio, Rows2, Square, ChevronsLeftRight, Package } from "lucide-react";
+import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Download, Ratio, Rows2, SquareChevronsContract, Grip, DraftingCompass, Square as SquareIcon } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,8 @@ const BingoControls = ({
     const JSZip = (await import('jszip')).default;
 
     const printableArea = document.querySelector('.print-area') as HTMLElement;
+    if (!printableArea) return;
+    
     const cards = printableArea.querySelectorAll('.bingo-card-container');
     
     const zip = new JSZip();
@@ -64,7 +66,8 @@ const BingoControls = ({
             const canvas = await html2canvas(cardElement, {
                 useCORS: true,
                 allowTaint: true,
-                scale: 2
+                scale: 2,
+                backgroundColor: null,
             });
             const imgData = canvas.toDataURL(`image/${format}`, 1.0);
             const fileName = `bingo_card_${i + 1}.${format}`;
@@ -97,14 +100,11 @@ const BingoControls = ({
   };
 
   return (
-    <Card className="w-full h-full shadow-lg">
-      <CardHeader>
-        <CardTitle className="font-headline">Personalize seu Bingo</CardTitle>
-        <CardDescription>
-          Crie a cartela de bingo perfeita para qualquer ocasião.
-        </CardDescription>
+    <Card className="w-full h-full shadow-none border-none rounded-none">
+      <CardHeader className="sticky top-0 bg-card/80 backdrop-blur-sm z-10 border-b">
+        <CardTitle className="font-headline text-2xl">Personalize seu Bingo</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 p-4 md:p-6">
         <Tabs
           value={options.type}
           onValueChange={(value) => setOptions((prev) => ({ ...prev, type: value as "word" | "classic" }))}
@@ -149,12 +149,12 @@ const BingoControls = ({
           </TabsContent>
         </Tabs>
 
-        <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
-          <AccordionItem value="item-1">
-            <AccordionTrigger className="font-headline text-base">
-              <Paintbrush className="mr-2 h-5 w-5"/> Opções da Cartela
+        <Accordion type="multiple" className="w-full space-y-2" defaultValue={["item-1", "item-2"]}>
+          <AccordionItem value="item-1" className="border rounded-lg">
+            <AccordionTrigger className="font-headline text-base px-4">
+              <DraftingCompass className="mr-2 h-5 w-5"/> Opções da Cartela
             </AccordionTrigger>
-            <AccordionContent className="space-y-4 pt-2">
+            <AccordionContent className="space-y-4 pt-2 px-4">
                <div className="space-y-2">
                 <Label htmlFor="grid-size">Tamanho da Cartela</Label>
                 <Select
@@ -174,7 +174,7 @@ const BingoControls = ({
                  {options.type === 'classic' && <p className="text-xs text-muted-foreground">O formato clássico é sempre 5x5.</p>}
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+              <div className="flex items-center justify-between rounded-lg border p-3">
                 <div className="space-y-0.5">
                   <Label>Espaço "FREE"</Label>
                   <p className="text-xs text-muted-foreground">Adicionar um espaço no meio da cartela.</p>
@@ -185,7 +185,7 @@ const BingoControls = ({
                 />
               </div>
               {options.includeFreeSpace && (
-                <div className="space-y-4 border-l-2 pl-4 ml-2">
+                <div className="space-y-4 border-l-2 pl-4 ml-2 border-dashed">
                   <div className="flex items-center justify-between rounded-lg">
                     <div className="space-y-0.5">
                       <Label>Mostrar texto "FREE"</Label>
@@ -215,19 +215,19 @@ const BingoControls = ({
             </AccordionContent>
           </AccordionItem>
           
-          <AccordionItem value="item-2">
-            <AccordionTrigger className="font-headline text-base">
+          <AccordionItem value="item-2" className="border rounded-lg">
+            <AccordionTrigger className="font-headline text-base px-4">
                 <Palette className="mr-2 h-5 w-5" /> Cores e Fundo
             </AccordionTrigger>
-            <AccordionContent className="space-y-4 pt-2">
+            <AccordionContent className="space-y-4 pt-2 px-4">
                 <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="bg-color">Cor de Fundo</Label>
-                        <Input id="bg-color" type="color" value={options.backgroundColor} onChange={(e) => setOptions(prev => ({...prev, backgroundColor: e.target.value, backgroundImage: ''}))} className="p-1"/>
+                        <Input id="bg-color" type="color" value={options.backgroundColor} onChange={(e) => setOptions(prev => ({...prev, backgroundColor: e.target.value, backgroundImage: ''}))} className="p-1 h-10"/>
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="text-color">Cor do Texto</Label>
-                        <Input id="text-color" type="color" value={options.textColor} onChange={(e) => setOptions(prev => ({...prev, textColor: e.target.value}))} className="p-1"/>
+                        <Input id="text-color" type="color" value={options.textColor} onChange={(e) => setOptions(prev => ({...prev, textColor: e.target.value}))} className="p-1 h-10"/>
                     </div>
                 </div>
                 <div className="space-y-2">
@@ -240,7 +240,7 @@ const BingoControls = ({
                       ))}
                   </div>
                   <Button variant="outline" className="w-full mt-2" onClick={() => bgImageInputRef.current?.click()}>
-                    <FileUp className="mr-2 h-4 w-4"/> Enviar Imagem de Fundo
+                    <FileUp className="mr-2 h-4 w-4"/> Enviar Imagem
                   </Button>
                   <Input type="file" accept="image/*" className="hidden" ref={bgImageInputRef} onChange={(e) => handleFileUpload(e, 'backgroundImage')} />
                 </div>
@@ -260,13 +260,22 @@ const BingoControls = ({
                         </SelectContent>
                     </Select>
                 </div>
+                 <div className="flex items-center justify-between rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <Label>Mostrar Borda da Cartela</Label>
+                  </div>
+                  <Switch
+                    checked={options.showCardBorder}
+                    onCheckedChange={(checked) => setOptions((prev) => ({ ...prev, showCardBorder: checked }))}
+                  />
+                </div>
             </AccordionContent>
           </AccordionItem>
-          <AccordionItem value="item-4">
-            <AccordionTrigger className="font-headline text-base">
+          <AccordionItem value="item-4" className="border rounded-lg">
+            <AccordionTrigger className="font-headline text-base px-4">
                 <Ratio className="mr-2 h-5 w-5" /> Ajustes de Layout
             </AccordionTrigger>
-            <AccordionContent className="space-y-6 pt-2">
+            <AccordionContent className="space-y-6 pt-2 px-4">
                 <div className="space-y-3">
                   <Label htmlFor="header-height">Altura do Cabeçalho ({options.headerHeight}%)</Label>
                   <Slider
@@ -279,31 +288,29 @@ const BingoControls = ({
                   />
                 </div>
                  <div className="space-y-3">
-                  <Label htmlFor="card-aspect-ratio">Proporção da Cartela (1:{options.cardAspectRatio})</Label>
+                  <Label htmlFor="card-aspect-ratio">Proporção (Altura)</Label>
                   <Slider
                     id="card-aspect-ratio"
-                    min={0.8}
+                    min={0.7}
                     max={1.5}
-                    step={0.1}
+                    step={0.05}
                     value={[options.cardAspectRatio]}
                     onValueChange={(value) => setOptions(prev => ({...prev, cardAspectRatio: value[0]}))}
                   />
                 </div>
                  <div className="space-y-3">
-                  <Label htmlFor="cell-padding">Preenchimento da Célula ({options.cellPadding.toFixed(2)}rem)</Label>
+                  <Label>Preenchimento da Célula ({options.cellPadding.toFixed(2)}rem)</Label>
                   <Slider
-                    id="cell-padding"
                     min={0}
                     max={1.5}
-                    step={0.1}
+                    step={0.05}
                     value={[options.cellPadding]}
                     onValueChange={(value) => setOptions(prev => ({...prev, cellPadding: value[0]}))}
                   />
                 </div>
                  <div className="space-y-3">
-                  <Label htmlFor="cell-border-radius">Raio da Borda da Célula ({options.cellBorderRadius.toFixed(2)}rem)</Label>
+                  <Label>Raio da Borda da Célula ({options.cellBorderRadius.toFixed(3)}rem)</Label>
                   <Slider
-                    id="cell-border-radius"
                     min={0}
                     max={2}
                     step={0.125}
@@ -312,9 +319,8 @@ const BingoControls = ({
                   />
                 </div>
                  <div className="space-y-3">
-                  <Label htmlFor="cell-gap">Espaçamento entre Células ({options.cellGap.toFixed(2)}rem)</Label>
+                  <Label>Espaçamento entre Células ({options.cellGap.toFixed(3)}rem)</Label>
                   <Slider
-                    id="cell-gap"
                     min={0}
                     max={1}
                     step={0.125}
@@ -324,11 +330,11 @@ const BingoControls = ({
                 </div>
             </AccordionContent>
           </AccordionItem>
-           <AccordionItem value="item-3">
-            <AccordionTrigger className="font-headline text-base">
+           <AccordionItem value="item-3" className="border rounded-lg">
+            <AccordionTrigger className="font-headline text-base px-4">
                 <Copy className="mr-2 h-5 w-5" /> Geração e Exportação
             </AccordionTrigger>
-            <AccordionContent className="space-y-4 pt-2">
+            <AccordionContent className="space-y-4 pt-2 px-4">
                 <div className="space-y-2">
                   <Label htmlFor="number-of-cards">Número de Cartelas</Label>
                   <Input
@@ -355,27 +361,30 @@ const BingoControls = ({
                       <SelectItem value="4">4 cartelas por folha</SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">Ajuste o layout para impressão em folhas A4.</p>
+                  <p className="text-xs text-muted-foreground">Ajuste o layout para impressão.</p>
                 </div>
                  <div className="flex flex-col sm:flex-row gap-2 pt-4">
-                  <Button onClick={handleSaveAsPdf} variant="secondary" className="w-full">
+                  <Button onClick={handleSaveAsPdf} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
                     <Printer className="mr-2 h-4 w-4" /> Salvar em PDF
                   </Button>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2">
-                   <Button onClick={() => handleDownloadImages('png')} variant="outline" className="w-full">
-                      <Download className="mr-2 h-4 w-4" /> Baixar como PNG (.zip)
-                    </Button>
-                    <Button onClick={() => handleDownloadImages('jpeg')} variant="outline" className="w-full">
-                      <Download className="mr-2 h-4 w-4" /> Baixar como JPG (.zip)
-                    </Button>
+                <div className="space-y-2">
+                  <Label>Baixar como Imagens</Label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                     <Button onClick={() => handleDownloadImages('png')} variant="outline" className="w-full">
+                        <Download className="mr-2 h-4 w-4" /> PNG (.zip)
+                      </Button>
+                      <Button onClick={() => handleDownloadImages('jpeg')} variant="outline" className="w-full">
+                        <Download className="mr-2 h-4 w-4" /> JPG (.zip)
+                      </Button>
+                  </div>
                 </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
 
-        <div className="flex flex-col sm:flex-row gap-2 pt-4">
-          <Button onClick={onGenerate} className="w-full">
+        <div className="pt-4">
+          <Button onClick={onGenerate} className="w-full" size="lg">
             <RefreshCw className="mr-2 h-4 w-4" /> Gerar Novas Cartelas
           </Button>
         </div>
