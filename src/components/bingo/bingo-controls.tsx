@@ -27,7 +27,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Newspaper, Download, Ratio, Rows } from "lucide-react";
+import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Download, Ratio, Rows2, Square, ChevronsLeftRight, Package } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,9 @@ const BingoControls = ({
     const html2canvas = (await import('html2canvas')).default;
     const JSZip = (await import('jszip')).default;
 
-    const cards = document.querySelectorAll('.bingo-card-container');
+    const printableArea = document.querySelector('.print-area') as HTMLElement;
+    const cards = printableArea.querySelectorAll('.bingo-card-container');
+    
     const zip = new JSZip();
     
     for (let i = 0; i < cards.length; i++) {
@@ -285,6 +287,39 @@ const BingoControls = ({
                     step={0.1}
                     value={[options.cardAspectRatio]}
                     onValueChange={(value) => setOptions(prev => ({...prev, cardAspectRatio: value[0]}))}
+                  />
+                </div>
+                 <div className="space-y-3">
+                  <Label htmlFor="cell-padding">Preenchimento da Célula ({options.cellPadding.toFixed(2)}rem)</Label>
+                  <Slider
+                    id="cell-padding"
+                    min={0}
+                    max={1.5}
+                    step={0.1}
+                    value={[options.cellPadding]}
+                    onValueChange={(value) => setOptions(prev => ({...prev, cellPadding: value[0]}))}
+                  />
+                </div>
+                 <div className="space-y-3">
+                  <Label htmlFor="cell-border-radius">Raio da Borda da Célula ({options.cellBorderRadius.toFixed(2)}rem)</Label>
+                  <Slider
+                    id="cell-border-radius"
+                    min={0}
+                    max={2}
+                    step={0.125}
+                    value={[options.cellBorderRadius]}
+                    onValueChange={(value) => setOptions(prev => ({...prev, cellBorderRadius: value[0]}))}
+                  />
+                </div>
+                 <div className="space-y-3">
+                  <Label htmlFor="cell-gap">Espaçamento entre Células ({options.cellGap.toFixed(2)}rem)</Label>
+                  <Slider
+                    id="cell-gap"
+                    min={0}
+                    max={1}
+                    step={0.125}
+                    value={[options.cellGap]}
+                    onValueChange={(value) => setOptions(prev => ({...prev, cellGap: value[0]}))}
                   />
                 </div>
             </AccordionContent>

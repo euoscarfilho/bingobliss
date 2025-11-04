@@ -35,6 +35,9 @@ export default function Home() {
     headerHeight: 20,
     cardAspectRatio: 1,
     backgroundFit: "cover",
+    cellPadding: 0.5,
+    cellBorderRadius: 0.375,
+    cellGap: 0.375,
   });
   
   const [generatedCards, setGeneratedCards] = useState<(string | number)[][]>([]);
@@ -102,7 +105,7 @@ export default function Home() {
           margin: 0 !important;
           display: block !important;
         }
-        #bingo-card-print-area {
+        .print-area {
           display: grid !important;
           gap: 1rem;
           width: 100% !important;
@@ -156,7 +159,7 @@ export default function Home() {
     
     style.innerHTML = `
       @media print {
-        #bingo-card-print-area {
+        .print-area {
           grid-template-columns: ${gridTemplateColumns};
           grid-template-rows: ${gridTemplateRows};
         }
@@ -169,27 +172,27 @@ export default function Home() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col h-screen">
       <Header />
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-8 p-4 md:p-8">
-        <div id="controls-panel" className="lg:col-span-1 lg:overflow-y-auto lg:h-[calc(100vh-120px)] pr-4">
+      <main className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-8 p-4 md:p-8 overflow-hidden">
+        <div id="controls-panel" className="lg:col-span-1 overflow-y-auto pr-4">
           <BingoControls
             options={cardOptions}
             setOptions={setCardOptions}
             onGenerate={handleGenerateCard}
           />
         </div>
-        <div className="lg:col-span-2 flex items-center justify-center lg:sticky lg:top-28 lg:h-[calc(100vh-120px)]">
-           <div id="bingo-card-print-area" className="w-full h-full flex items-center justify-center">
-              {generatedCards.slice(0, 1).map((cardData, index) => (
-                 <div key={index} className="bingo-card-container w-full max-w-2xl">
-                  <BingoCard data={cardData} options={cardOptions} />
-                </div>
-              ))}
+        <div className="lg:col-span-2 flex items-center justify-center h-full relative">
+           <div className="w-full h-full flex items-center justify-center p-4">
+            <div className="w-full max-w-2xl">
+              {generatedCards.length > 0 && (
+                <BingoCard data={generatedCards[0]} options={cardOptions} />
+              )}
+            </div>
           </div>
           {/* For printing we render all cards, but hide them from view */}
           <div className="hidden print:block">
-             <div id="bingo-card-print-area">
+             <div className="print-area">
                 {generatedCards.map((cardData, index) => (
                   <div key={index} className="bingo-card-container">
                     <BingoCard data={cardData} options={cardOptions} />

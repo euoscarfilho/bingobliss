@@ -17,4 +17,7 @@ export interface CardOptions {
   headerHeight: number;
   cardAspectRatio: number;
   backgroundFit: "cover" | "contain" | "fill";
+  cellPadding: number;
+  cellBorderRadius: number;
+  cellGap: number;
 }
