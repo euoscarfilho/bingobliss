@@ -27,11 +27,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Newspaper } from "lucide-react";
+import { Printer, RefreshCw, Palette, Image as ImageIcon, Paintbrush, FileUp, Copy, Newspaper, Download, Ratio, Rows } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
 import React from "react";
+import { Slider } from "../ui/slider";
 
 interface BingoControlsProps {
   options: CardOptions;
@@ -44,8 +45,39 @@ const BingoControls = ({
   setOptions,
   onGenerate,
 }: BingoControlsProps) => {
-  const handlePrint = () => {
+  const handleSaveAsPdf = () => {
     window.print();
+  };
+
+  const handleDownloadImages = async (format: 'png' | 'jpeg') => {
+    const html2canvas = (await import('html2canvas')).default;
+    const JSZip = (await import('jszip')).default;
+
+    const cards = document.querySelectorAll('.bingo-card-container');
+    const zip = new JSZip();
+    
+    for (let i = 0; i < cards.length; i++) {
+        const cardElement = cards[i].querySelector('#bingo-card') as HTMLElement;
+        if(cardElement) {
+            const canvas = await html2canvas(cardElement, {
+                useCORS: true,
+                allowTaint: true,
+                scale: 2
+            });
+            const imgData = canvas.toDataURL(`image/${format}`, 1.0);
+            const fileName = `bingo_card_${i + 1}.${format}`;
+            zip.file(fileName, imgData.split(',')[1], {base64: true});
+        }
+    }
+
+    zip.generateAsync({type: 'blob'}).then(function(content) {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(content);
+        link.download = 'bingo_cards.zip';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
   };
   
   const bgImageInputRef = React.useRef<HTMLInputElement>(null);
@@ -142,8 +174,8 @@ const BingoControls = ({
 
               <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
                 <div className="space-y-0.5">
-                  <Label>Espaço "FREE" no Centro</Label>
-                  <p className="text-xs text-muted-foreground">Adicionar um espaço grátis no meio da cartela.</p>
+                  <Label>Espaço "FREE"</Label>
+                  <p className="text-xs text-muted-foreground">Adicionar um espaço no meio da cartela.</p>
                 </div>
                 <Switch
                   checked={options.includeFreeSpace}
@@ -151,9 +183,18 @@ const BingoControls = ({
                 />
               </div>
               {options.includeFreeSpace && (
-                <div className="space-y-4">
+                <div className="space-y-4 border-l-2 pl-4 ml-2">
+                  <div className="flex items-center justify-between rounded-lg">
+                    <div className="space-y-0.5">
+                      <Label>Mostrar texto "FREE"</Label>
+                    </div>
+                    <Switch
+                      checked={options.showFreeSpaceText}
+                      onCheckedChange={(checked) => setOptions((prev) => ({ ...prev, showFreeSpaceText: checked }))}
+                    />
+                  </div>
                   <div className="space-y-2">
-                    <Label htmlFor="free-space-text">Ícone / Texto do Espaço "FREE"</Label>
+                    <Label htmlFor="free-space-text">Ícone / Texto do Espaço</Label>
                     <Input
                       id="free-space-text"
                       value={options.freeSpaceText}
@@ -201,11 +242,56 @@ const BingoControls = ({
                   </Button>
                   <Input type="file" accept="image/*" className="hidden" ref={bgImageInputRef} onChange={(e) => handleFileUpload(e, 'backgroundImage')} />
                 </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="background-fit">Ajuste da Imagem de Fundo</Label>
+                    <Select
+                        value={options.backgroundFit}
+                        onValueChange={(value) => setOptions(prev => ({...prev, backgroundFit: value as "cover" | "contain" | "fill"}))}
+                    >
+                        <SelectTrigger id="background-fit">
+                        <SelectValue placeholder="Selecione o ajuste" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        <SelectItem value="cover">Cobrir</SelectItem>
+                        <SelectItem value="contain">Conter</SelectItem>
+                        <SelectItem value="fill">Preencher</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-4">
+            <AccordionTrigger className="font-headline text-base">
+                <Ratio className="mr-2 h-5 w-5" /> Ajustes de Layout
+            </AccordionTrigger>
+            <AccordionContent className="space-y-6 pt-2">
+                <div className="space-y-3">
+                  <Label htmlFor="header-height">Altura do Cabeçalho ({options.headerHeight}%)</Label>
+                  <Slider
+                    id="header-height"
+                    min={10}
+                    max={50}
+                    step={1}
+                    value={[options.headerHeight]}
+                    onValueChange={(value) => setOptions(prev => ({...prev, headerHeight: value[0]}))}
+                  />
+                </div>
+                 <div className="space-y-3">
+                  <Label htmlFor="card-aspect-ratio">Proporção da Cartela (1:{options.cardAspectRatio})</Label>
+                  <Slider
+                    id="card-aspect-ratio"
+                    min={0.8}
+                    max={1.5}
+                    step={0.1}
+                    value={[options.cardAspectRatio]}
+                    onValueChange={(value) => setOptions(prev => ({...prev, cardAspectRatio: value[0]}))}
+                  />
+                </div>
             </AccordionContent>
           </AccordionItem>
            <AccordionItem value="item-3">
             <AccordionTrigger className="font-headline text-base">
-                <Copy className="mr-2 h-5 w-5" /> Geração e Impressão
+                <Copy className="mr-2 h-5 w-5" /> Geração e Exportação
             </AccordionTrigger>
             <AccordionContent className="space-y-4 pt-2">
                 <div className="space-y-2">
@@ -220,7 +306,7 @@ const BingoControls = ({
                   <p className="text-xs text-muted-foreground">Gere múltiplas cartelas únicas de uma só vez.</p>
                 </div>
                  <div className="space-y-2">
-                  <Label htmlFor="cards-per-page">Cartelas por Página</Label>
+                  <Label htmlFor="cards-per-page">Cartelas por Página (PDF)</Label>
                   <Select
                     value={options.cardsPerPage}
                     onValueChange={(value) => setOptions(prev => ({...prev, cardsPerPage: value as "1" | "2" | "4"}))}
@@ -236,6 +322,19 @@ const BingoControls = ({
                   </Select>
                   <p className="text-xs text-muted-foreground">Ajuste o layout para impressão em folhas A4.</p>
                 </div>
+                 <div className="flex flex-col sm:flex-row gap-2 pt-4">
+                  <Button onClick={handleSaveAsPdf} variant="secondary" className="w-full">
+                    <Printer className="mr-2 h-4 w-4" /> Salvar em PDF
+                  </Button>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                   <Button onClick={() => handleDownloadImages('png')} variant="outline" className="w-full">
+                      <Download className="mr-2 h-4 w-4" /> Baixar como PNG (.zip)
+                    </Button>
+                    <Button onClick={() => handleDownloadImages('jpeg')} variant="outline" className="w-full">
+                      <Download className="mr-2 h-4 w-4" /> Baixar como JPG (.zip)
+                    </Button>
+                </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -243,9 +342,6 @@ const BingoControls = ({
         <div className="flex flex-col sm:flex-row gap-2 pt-4">
           <Button onClick={onGenerate} className="w-full">
             <RefreshCw className="mr-2 h-4 w-4" /> Gerar Novas Cartelas
-          </Button>
-          <Button onClick={handlePrint} variant="secondary" className="w-full">
-            <Printer className="mr-2 h-4 w-4" /> Imprimir
           </Button>
         </div>
       </CardContent>

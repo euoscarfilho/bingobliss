@@ -3,13 +3,14 @@
 import type { CardOptions } from "@/types";
 import { cn } from "@/lib/utils";
 import Image from 'next/image';
+import React from "react";
 
 interface BingoCardProps {
   data: (string | number)[];
   options: CardOptions;
 }
 
-const BingoCard = ({ data, options }: BingoCardProps) => {
+const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, options }, ref) => {
   const {
     type,
     title,
@@ -17,9 +18,13 @@ const BingoCard = ({ data, options }: BingoCardProps) => {
     includeFreeSpace,
     freeSpaceText,
     freeSpaceImageUrl,
+    showFreeSpaceText,
     backgroundColor,
     backgroundImage,
     textColor,
+    headerHeight,
+    cardAspectRatio,
+    backgroundFit
   } = options;
 
   const classicHeader = ["B", "I", "N", "G", "O"];
@@ -37,13 +42,13 @@ const BingoCard = ({ data, options }: BingoCardProps) => {
             key="free-space"
             className="flex flex-col items-center justify-center bg-accent/30 rounded-md p-1 aspect-square"
           >
-            <span className="text-sm font-bold uppercase text-accent-foreground">FREE</span>
+            {showFreeSpaceText && <span className="text-sm font-bold uppercase text-accent-foreground">FREE</span>}
              {freeSpaceImageUrl ? (
-                <div className="relative w-full h-full">
+                <div className="relative w-full h-full flex-1">
                     <Image src={freeSpaceImageUrl} alt="Free space icon" fill className="object-contain" />
                 </div>
             ) : (
-                <span className="text-3xl md:text-4xl">{freeSpaceText}</span>
+                <span className="text-3xl md:text-4xl flex-1 flex items-center justify-center">{freeSpaceText}</span>
             )}
           </div>
         );
@@ -63,19 +68,25 @@ const BingoCard = ({ data, options }: BingoCardProps) => {
 
   return (
     <div
-      className="bg-card shadow-lg rounded-xl p-4 md:p-6 w-full max-w-2xl aspect-square flex flex-col transition-all duration-300"
+      ref={ref}
+      id="bingo-card"
+      className="bg-card shadow-lg rounded-xl p-4 md:p-6 w-full flex flex-col transition-all duration-300"
       style={{
         backgroundColor: backgroundImage ? "transparent" : backgroundColor,
         backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
-        backgroundSize: "cover",
+        backgroundSize: backgroundFit,
         backgroundPosition: "center",
+        backgroundRepeat: 'no-repeat',
         color: textColor,
+        aspectRatio: `${cardAspectRatio}`,
       }}
     >
-      <h2 className="font-headline text-3xl md:text-4xl text-center font-bold mb-4">
-        {title}
-      </h2>
-      <div className="flex-1 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)` }}>
+      <div style={{ height: `${headerHeight}%` }} className="flex items-center justify-center">
+        <h2 className="font-headline text-3xl md:text-4xl text-center font-bold">
+          {title}
+        </h2>
+      </div>
+      <div className="flex-1 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)`, height: `${100-headerHeight}%` }}>
         {type === "classic" &&
           classicHeader.map((letter) => (
             <div
@@ -89,6 +100,8 @@ const BingoCard = ({ data, options }: BingoCardProps) => {
       </div>
     </div>
   );
-};
+});
+
+BingoCard.displayName = "BingoCard";
 
 export default BingoCard;

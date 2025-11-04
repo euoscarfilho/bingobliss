@@ -8,9 +8,13 @@ export interface CardOptions {
   includeFreeSpace: boolean;
   freeSpaceText: string;
   freeSpaceImageUrl: string;
+  showFreeSpaceText: boolean;
   backgroundColor: string;
   backgroundImage: string;
   textColor: string;
   numberOfCards: number;
   cardsPerPage: "1" | "2" | "4";
+  headerHeight: number;
+  cardAspectRatio: number;
+  backgroundFit: "cover" | "contain" | "fill";
 }
