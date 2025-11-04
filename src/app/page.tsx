@@ -112,18 +112,18 @@ export default function Home() {
           padding: 0 !important;
           margin: 0 !important;
           display: block !important;
-          height: 100vh;
-          width: 100vw;
         }
         .print-area {
           display: grid !important;
-          gap: 1rem;
-          width: 100% !important;
-          max-width: 100% !important;
-          height: 100% !important;
-          padding: 1rem;
+          gap: 0;
+          width: 100vw !important;
+          height: 100vh !important;
+          padding: 0;
+          margin: 0;
           box-sizing: border-box;
           background-color: white !important;
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr;
         }
         .bingo-card-container {
           page-break-inside: avoid;
@@ -132,10 +132,12 @@ export default function Home() {
           display: flex;
           align-items: center;
           justify-content: center;
+          box-sizing: border-box;
+          padding: 1cm;
         }
         @page {
           size: A4;
-          margin: 1cm;
+          margin: 0;
         }
       }
     `;
@@ -144,42 +146,6 @@ export default function Home() {
       document.head.removeChild(style);
     };
   }, []);
-  
-  useEffect(() => {
-    const styleId = 'print-grid-style';
-    let style = document.getElementById(styleId) as HTMLStyleElement | null;
-    if (!style) {
-      style = document.createElement('style');
-      style.id = styleId;
-      document.head.appendChild(style);
-    }
-    
-    let gridTemplateColumns, gridTemplateRows;
-    switch (cardOptions.cardsPerPage) {
-      case '2':
-        gridTemplateColumns = '1fr';
-        gridTemplateRows = '1fr 1fr';
-        break;
-      case '4':
-        gridTemplateColumns = '1fr 1fr';
-        gridTemplateRows = '1fr 1fr';
-        break;
-      case '1':
-      default:
-        gridTemplateColumns = '1fr';
-        gridTemplateRows = '1fr';
-        break;
-    }
-    
-    style.innerHTML = `
-      @media print {
-        .print-area {
-          grid-template-columns: ${gridTemplateColumns};
-          grid-template-rows: ${gridTemplateRows};
-        }
-      }
-    `;
-  }, [cardOptions.cardsPerPage]);
   
   const getCardImage = async (index: number): Promise<string | null> => {
     const cardElement = cardRefs.current[index];
@@ -211,14 +177,22 @@ export default function Home() {
             getCardImage={getCardImage}
           />
         </div>
-        <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8 bg-gray-100/50 overflow-hidden">
-           <div className="w-full h-full flex items-center justify-center">
-            <div className="w-full h-full max-w-full max-h-full flex items-center justify-center">
+        <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8 bg-gray-100/50 overflow-auto">
+           <div className="w-full h-full max-w-full max-h-full flex items-center justify-center">
               {generatedCards.length > 0 && (
-                <BingoCard 
-                    ref={el => (cardRefs.current[0] = el)}
-                    data={generatedCards[0]} 
-                    options={cardOptions} />
+                 <div
+                    className="w-full max-w-[600px] mx-auto"
+                    style={{
+                      aspectRatio: cardOptions.cardAspectRatio,
+                      maxHeight: '100%',
+                    }}
+                  >
+                    <BingoCard
+                      ref={(el) => (cardRefs.current[0] = el)}
+                      data={generatedCards[0]}
+                      options={cardOptions}
+                    />
+                  </div>
               )}
             </div>
           </div>
@@ -245,7 +219,6 @@ export default function Home() {
                 ))}
             </div>
           </div>
-        </div>
       </main>
     </div>
   );

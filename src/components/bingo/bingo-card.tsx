@@ -93,7 +93,7 @@ const BingoCard = React.forwardRef<HTMLDivElement, BingoCardProps>(({ data, opti
       ref={ref}
       id="bingo-card"
       className={cn(
-        "flex flex-col transition-all duration-300 overflow-hidden w-full h-full max-w-full max-h-full",
+        "flex flex-col transition-all duration-300 overflow-hidden w-full",
         showCardBorder && "shadow-lg border rounded-xl"
       )}
       style={{
