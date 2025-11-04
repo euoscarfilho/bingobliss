@@ -26,10 +26,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Printer, RefreshCw, Palette, Image as ImageIcon, FileUp, Download, Ratio, Square as SquareIcon } from "lucide-react";
+import { RefreshCw, Palette, Image as ImageIcon, FileUp, Download, Ratio, Square as SquareIcon, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { cn } from "@/lib/utils";
 import React from "react";
 import { Slider } from "../ui/slider";
 
@@ -46,30 +45,35 @@ const BingoControls = ({
   onGenerate,
   getCardImage
 }: BingoControlsProps) => {
-  const handleSaveAsPdf = () => {
-    window.print();
-  };
-
+  const [isDownloading, setIsDownloading] = React.useState(false);
+  
   const handleDownloadImages = async (format: 'png' | 'jpeg') => {
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
+    setIsDownloading(true);
+    try {
+      const JSZip = (await import('jszip')).default;
+      const zip = new JSZip();
 
-    for (let i = 0; i < options.numberOfCards; i++) {
-        const imgData = await getCardImage(i);
-        if (imgData) {
-            const fileName = `bingo_card_${i + 1}.${format}`;
-            zip.file(fileName, imgData.split(',')[1], {base64: true});
-        }
+      for (let i = 0; i < options.numberOfCards; i++) {
+          const imgData = await getCardImage(i);
+          if (imgData) {
+              const fileName = `bingo_card_${i + 1}.${format}`;
+              zip.file(fileName, imgData.split(',')[1], {base64: true});
+          }
+      }
+
+      const content = await zip.generateAsync({type: 'blob'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(content);
+      link.download = `bingo_cards_${format}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+    } catch (error) {
+      console.error("Failed to download images:", error);
+    } finally {
+      setIsDownloading(false);
     }
-
-    zip.generateAsync({type: 'blob'}).then(function(content) {
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(content);
-        link.download = `bingo_cards_${format}.zip`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    });
   };
   
   const bgImageInputRef = React.useRef<HTMLInputElement>(null);
@@ -158,7 +162,7 @@ const BingoControls = ({
           </TabsContent>
         </Tabs>
 
-        <Accordion type="multiple" className="w-full space-y-2" defaultValue={["item-1", "item-2"]}>
+        <Accordion type="multiple" className="w-full space-y-2" defaultValue={["item-1", "item-2", "item-4", "item-5", "item-3"]}>
           <AccordionItem value="item-1" className="border rounded-lg">
             <AccordionTrigger className="font-headline text-base px-4">
               Opções da Cartela
@@ -244,7 +248,7 @@ const BingoControls = ({
                   <div className="grid grid-cols-3 gap-2">
                       {PlaceHolderImages.map(image => (
                           <button key={image.id} className="rounded-md overflow-hidden aspect-video focus:ring-2 ring-ring ring-offset-2" onClick={() => setOptions(prev => ({...prev, backgroundImage: image.imageUrl}))}>
-                              <Image src={image.imageUrl} alt={image.description} width={100} height={75} className={cn("w-full h-full object-cover transition-transform hover:scale-105", options.backgroundImage === image.imageUrl ? 'border-4 border-primary' : '')} data-ai-hint={image.imageHint} />
+                              <Image src={image.imageUrl} alt={image.description} width={100} height={75} className={`w-full h-full object-cover transition-transform hover:scale-105 ${options.backgroundImage === image.imageUrl ? 'border-4 border-primary' : ''}`} data-ai-hint={image.imageHint} />
                           </button>
                       ))}
                   </div>
@@ -390,19 +394,16 @@ const BingoControls = ({
                   />
                   <p className="text-xs text-muted-foreground">Gere múltiplas cartelas únicas de uma só vez.</p>
                 </div>
-                 <div className="flex flex-col sm:flex-row gap-2 pt-4">
-                  <Button onClick={handleSaveAsPdf} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                    <Printer className="mr-2 h-4 w-4" /> Salvar em PDF
-                  </Button>
-                </div>
-                <div className="space-y-2">
+                <div className="space-y-2 pt-4">
                   <Label>Baixar como Imagens</Label>
                   <div className="flex flex-col sm:flex-row gap-2">
-                     <Button onClick={() => handleDownloadImages('png')} variant="outline" className="w-full">
-                        <Download className="mr-2 h-4 w-4" /> PNG (.zip)
+                     <Button onClick={() => handleDownloadImages('png')} variant="outline" className="w-full" disabled={isDownloading}>
+                        {isDownloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                        PNG (.zip)
                       </Button>
-                      <Button onClick={() => handleDownloadImages('jpeg')} variant="outline" className="w-full">
-                        <Download className="mr-2 h-4 w-4" /> JPG (.zip)
+                      <Button onClick={() => handleDownloadImages('jpeg')} variant="outline" className="w-full" disabled={isDownloading}>
+                        {isDownloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                        JPG (.zip)
                       </Button>
                   </div>
                 </div>
@@ -421,3 +422,5 @@ const BingoControls = ({
 };
 
 export default BingoControls;
+
+    
