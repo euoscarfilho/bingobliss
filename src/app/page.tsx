@@ -211,9 +211,9 @@ export default function Home() {
             getCardImage={getCardImage}
           />
         </div>
-        <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8 bg-gray-100/50">
+        <div className="lg:col-span-1 flex items-center justify-center h-full relative p-4 lg:p-8 bg-gray-100/50 overflow-hidden">
            <div className="w-full h-full flex items-center justify-center">
-            <div className="w-full max-w-xl">
+            <div className="w-full h-full max-w-full max-h-full flex items-center justify-center">
               {generatedCards.length > 0 && (
                 <BingoCard 
                     ref={el => (cardRefs.current[0] = el)}
